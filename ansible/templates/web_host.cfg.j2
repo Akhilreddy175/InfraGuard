@@ -1,3 +1,8 @@
+define command {
+  command_name  check_http_custom
+  command_line  /usr/lib/nagios/plugins/check_http -H $HOSTADDRESS$ -u $ARG1$ $ARG2$
+}
+
 define host {
   name                   int333-host
   register               0
@@ -37,6 +42,27 @@ define service {
   host_name           web
   service_description HTTP
   check_command       check_http
+}
+
+define service {
+  use                 int333-service
+  host_name           web
+  service_description HTTP - Job Tracker UI
+  check_command       check_http_custom!/!-s "Job Application Tracker"
+}
+
+define service {
+  use                 int333-service
+  host_name           web
+  service_description HTTP - Spring Boot API
+  check_command       check_http_custom!/api/applications!-e 200,401,403
+}
+
+define service {
+  use                 int333-service
+  host_name           web
+  service_description HTTP - Response Time
+  check_command       check_http_custom!/!-w 1 -c 3
 }
 
 define service {
